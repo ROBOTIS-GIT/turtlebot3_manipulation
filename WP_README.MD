@@ -187,12 +187,22 @@ export ROS_STATIC_PEERS='10.212.1.22;192.168.17.158'
 sudo nmcli connection modify BELKIN24 802-11-wireless.powersave 2
 sudo reboot
 
+# Dynamixel Wizard Info:
+- For filtering on Control Table use:
+model num,firmw,id,baud,return delay,drive mode,operating,protoc
+
+
 
 # TEST DRIVE AND MANIPULATOR Actuators
 ## On the Turtlebot run
 ros2 launch turtlebot3_manipulation_bringup hardware.launch.py
 
-# On the Laptop run
+## On the Laptop run
+
+### To test motor Drive:
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/TwistStamped "{header: {stamp: now}, twist: {angular: {z: 0.5}}}"
+
+### To test manipulator and MoveIt
 ros2 launch turtlebot3_manipulation_moveit_config move_group2.launch.py
 
 
