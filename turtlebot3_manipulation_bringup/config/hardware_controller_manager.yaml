@@ -57,22 +57,16 @@ diff_drive_controller:
     # Whenever a min_* is unspecified, default to -max_*
     linear.x.has_velocity_limits: true
     linear.x.has_acceleration_limits: true
-    linear.x.has_jerk_limits: false
     linear.x.max_velocity: 0.26
     linear.x.min_velocity: -0.26
     linear.x.max_acceleration: 1.0
-    linear.x.max_jerk: 0.0
-    linear.x.min_jerk: 0.0
 
     angular.z.has_velocity_limits: true
     angular.z.has_acceleration_limits: true
-    angular.z.has_jerk_limits: false
     angular.z.max_velocity: 1.82
     angular.z.min_velocity: -1.82
     angular.z.max_acceleration: 4.0
     angular.z.min_acceleration: -4.0
-    angular.z.max_jerk: 0.0
-    angular.z.min_jerk: 0.0
 
 imu_broadcaster:
   ros__parameters:
@@ -97,7 +91,7 @@ arm_controller:
     action_monitor_rate: 20.0 # Defaults to 20
 
     allow_partial_joints_goal: false # Defaults to false
-    open_loop_control: true
+    interpolate_from_desired_state: true
     allow_integration_in_goal_trajectories: true
     constraints:
       stopped_velocity_tolerance: 0.01 # Defaults to 0.01

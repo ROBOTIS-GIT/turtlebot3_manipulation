@@ -1,0 +1,9 @@
+# No 3D sensor feeds the MoveIt octomap on this robot.
+# Declaring a no-op sensor avoids the "No 3D sensor plugin(s) defined" error
+# and the "Resolution not specified" warning from move_group.
+# Loaded automatically by MoveItConfigsBuilder (move_group.launch.py).
+octomap_resolution: 0.05
+sensors:
+  - none
+none:
+  sensor_plugin: ""

@@ -203,7 +203,63 @@ ros2 launch turtlebot3_manipulation_bringup hardware.launch.py
 ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/TwistStamped "{header: {stamp: now}, twist: {angular: {z: 0.5}}}"
 
 ### To test manipulator and MoveIt
-ros2 launch turtlebot3_manipulation_moveit_config move_group2.launch.py
+ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py
+
+# Changed the SSH banner and MOTD for EE484
+
+## Disable MOTD for SSH connections
+sudo sed -i 's/^\(session\s\+optional\s\+pam_motd\.so.*\)/# \1/' /etc/pam.d/sshd
+sudo systemctl disable --now motd-news.timer
+sudo systemctl restart ssh
+
+## Add EE484 Banner
+sudo cp ee484-banner.sh /etc/profile.d/ee484-banner.sh
+sudo chmod 644 /etc/profile.d/ee484-banner.sh
+sudo sshd -t && sudo systemctl restart ssh
+
+
+# To limit log messages to warn and error in the terminal add this to .bashrc or alias file:
+ros2() {
+  if [[ "$1" == "launch" ]]; then
+    shift
+    command ros2 launch "$@" 2>&1 | grep --line-buffered -v "\[INFO\]"
+  elif [[ "$1" == "run" ]]; then
+    shift
+    command ros2 run "$@" --ros-args --log-level WARN
+  else
+    command ros2 "$@"
+  fi
+}
+
+## To also hide the known harmless warnings listed below, replace the grep in the launch line with:
+command ros2 launch "$@" 2>&1 | grep --line-buffered -v -E "\[INFO\]|SEVERE WARNING!!! A namespace collision|did not fill out the 'planner_id'"
+
+
+# Launch output: warnings that were fixed and warnings that are safe to ignore
+
+## Fixed (should no longer appear after a rebuild)
+- arm_controller: 'open_loop_control' parameter is deprecated
+  - Replaced with 'interpolate_from_desired_state: true' in hardware_controller_manager.yaml and gazebo_controller_manager.yaml.
+- diff_drive_controller: has_jerk_limits parameter is deprecated
+  - Removed has_jerk_limits, max_jerk and min_jerk from hardware_controller_manager.yaml. Jerk is still unlimited.
+  - Do not add back max_jerk/min_jerk of 0.0 without has_jerk_limits: a jerk limit of zero stops the base from moving.
+- move_group: Resolution not specified for Octomap / No 3D sensor plugin(s) defined for octomap updates
+  - Added turtlebot3_manipulation_moveit_config/config/sensors_3d.yaml, which declares a no-op sensor. The robot has no 3D camera, so MoveIt does not build an octomap.
+  - A "No sensor plugin specified for octomap updater none; ignoring" message may still appear. It is harmless.
+
+## Safe to ignore
+- diff_drive_controller: Velocity command timed out. Braking.
+  - Normal when nothing has published to /cmd_vel for 0.5 s (cmd_vel_timeout), e.g. at startup or after teleop stops.
+  - Only a problem if it appears while driving: check the publisher sends TwistStamped (use_stamped_vel: true) at more than 2 Hz.
+- rviz2: class_loader SEVERE WARNING!!! A namespace collision has occurred ... InteractiveMarkerDisplay
+  - Known MoveIt/RViz packaging issue. Both copies of the plugin are identical; interactive markers work normally.
+- move_group: The planner plugin did not fill out the 'planner_id' field of the MotionPlanResponse
+  - OMPL in MoveIt 2.12 does not report the planner ID back. MoveIt fills it in from the request; planning is unaffected.
+
+## MoveIt launch file
+- move_group.launch.py (formerly move_group2.launch.py) uses MoveItConfigsBuilder with the Jazzy MoveIt defaults. The old hand-written move_group.launch.py used Humble parameter names and was removed.
+- New files (such as sensors_3d.yaml) are only installed after a rebuild, even with --symlink-install:
+cd ~/ros2_ws && colcon build --symlink-install --packages-select turtlebot3_manipulation_bringup turtlebot3_manipulation_moveit_config
 
 
 # ================================================================
