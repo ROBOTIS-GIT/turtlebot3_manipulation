@@ -33,9 +33,9 @@ def generate_launch_description():
     launch_dir = os.path.join(
         get_package_share_directory(
             'turtlebot3_manipulation_moveit_config'), 'launch')
-    bringup_launch_dir = os.path.join(
+    gazebo_launch_dir = os.path.join(
         get_package_share_directory(
-            'turtlebot3_manipulation_bringup'), 'launch')
+            'turtlebot3_manipulation_gazebo'), 'launch')
 
     # RViz
     rviz_launch = IncludeLaunchDescription(
@@ -61,14 +61,14 @@ def generate_launch_description():
 
     empty_world_path = PathJoinSubstitution(
         [
-            FindPackageShare('turtlebot3_manipulation_bringup'),
+            FindPackageShare('turtlebot3_manipulation_gazebo'),
             'worlds',
-            'empty_world.model'
+            'empty_world.sdf'
         ]
     )
 
     gazebo_control_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([bringup_launch_dir, '/gazebo.launch.py']),
+        PythonLaunchDescriptionSource([gazebo_launch_dir, '/gazebo.launch.py']),
         launch_arguments={
             'world': empty_world_path,
             'x_pose': '0.0',

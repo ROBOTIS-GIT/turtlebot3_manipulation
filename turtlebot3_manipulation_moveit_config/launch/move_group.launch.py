@@ -71,16 +71,24 @@ def generate_launch_description():
 
     # Planning Functionality
     # Planning Functionality
+    # MoveIt 2 on Jazzy: planning plugins and adapters are string arrays and
+    # live under the pipeline name. Time parameterization is a response adapter.
     ompl_planning_pipeline_config = {
-        'move_group': {
-            'planning_plugin': 'ompl_interface/OMPLPlanner',
-            'request_adapters': (
-                'default_planner_request_adapters/AddTimeOptimalParameterization '
-                'default_planner_request_adapters/FixWorkspaceBounds '
-                'default_planner_request_adapters/FixStartStateBounds '
-                'default_planner_request_adapters/FixStartStateCollision '
-                'default_planner_request_adapters/FixStartStatePathConstraints'
-            ),
+        'planning_pipelines': ['ompl'],
+        'default_planning_pipeline': 'ompl',
+        'ompl': {
+            'planning_plugins': ['ompl_interface/OMPLPlanner'],
+            'request_adapters': [
+                'default_planning_request_adapters/ResolveConstraintFrames',
+                'default_planning_request_adapters/ValidateWorkspaceBounds',
+                'default_planning_request_adapters/CheckStartStateBounds',
+                'default_planning_request_adapters/CheckStartStateCollision',
+            ],
+            'response_adapters': [
+                'default_planning_response_adapters/AddTimeOptimalParameterization',
+                'default_planning_response_adapters/ValidateSolution',
+                'default_planning_response_adapters/DisplayMotionPath',
+            ],
             'start_state_max_bounds_error': 0.1,
         }
     }
@@ -91,7 +99,15 @@ def generate_launch_description():
     )
     with open(ompl_planning_yaml_path, 'r') as file:
         ompl_planning_yaml = yaml.safe_load(file)
-    ompl_planning_pipeline_config['move_group'].update(ompl_planning_yaml)
+    ompl_planning_pipeline_config['ompl'].update(ompl_planning_yaml)
+    # Joint limits (velocity and acceleration) used for time parameterization
+    joint_limits_yaml_path = os.path.join(
+        get_package_share_directory('turtlebot3_manipulation_moveit_config'),
+        'config',
+        'joint_limits.yaml',
+    )
+    with open(joint_limits_yaml_path, 'r') as file:
+        robot_description_planning = {'robot_description_planning': yaml.safe_load(file)}
 
     # Trajectory Execution
     trajectory_execution = {
@@ -142,6 +158,7 @@ def generate_launch_description():
             robot_description,
             robot_description_semantic,
             kinematics_yaml,
+            robot_description_planning,
             ompl_planning_pipeline_config,
             trajectory_execution,
             moveit_controllers,
