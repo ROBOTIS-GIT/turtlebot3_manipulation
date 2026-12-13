@@ -28,12 +28,11 @@ add_library(${PROJECT_NAME} SHARED
   src/turtlebot3_manipulation_system.cpp
 )
 
-ament_target_dependencies(${PROJECT_NAME}
-  dynamixel_sdk
-  hardware_interface
-  pluginlib
-  rclcpp
-)
+target_link_libraries(${PROJECT_NAME}
+  dynamixel_sdk::dynamixel_sdk
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
+  rclcpp::rclcpp)
 
 target_include_directories(${PROJECT_NAME}
   PUBLIC

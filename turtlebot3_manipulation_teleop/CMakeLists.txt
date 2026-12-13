@@ -32,19 +32,14 @@ add_executable(turtlebot3_manipulation_teleop src/turtlebot3_manipulation_teleop
 target_include_directories(turtlebot3_manipulation_teleop PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-ament_target_dependencies(
-  turtlebot3_manipulation_teleop
-  "rclcpp"
-  "turtlebot3_manipulation_bringup"
-  "turtlebot3_manipulation_moveit_config"
-  "turtlebot3_manipulation_description"
-  "geometry_msgs"
-  "nav_msgs"
-  "control_msgs"
-  "sensor_msgs"
-  "std_srvs"
-  "rclcpp_action"
-)
+target_link_libraries(turtlebot3_manipulation_teleop
+  rclcpp::rclcpp
+  ${geometry_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  ${control_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+  rclcpp_action::rclcpp_action)
 
 ################################################################################
 # Install
