@@ -52,6 +52,9 @@ ament_target_dependencies(
 install(TARGETS turtlebot3_manipulation_teleop
   DESTINATION lib/${PROJECT_NAME})
 
+install(PROGRAMS src/teleop_keyboard.py
+  DESTINATION lib/${PROJECT_NAME})
+
 ################################################################################
 # Macro for ament package
 ################################################################################
