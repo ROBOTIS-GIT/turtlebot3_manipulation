@@ -27,6 +27,7 @@ find_package(control_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(rclcpp_action REQUIRED)
+find_package(moveit_msgs REQUIRED)
 
 add_executable(turtlebot3_manipulation_teleop src/turtlebot3_manipulation_teleop.cpp)
 target_include_directories(turtlebot3_manipulation_teleop PUBLIC
@@ -44,6 +45,7 @@ ament_target_dependencies(
   "sensor_msgs"
   "std_srvs"
   "rclcpp_action"
+  "moveit_msgs"
 )
 
 ################################################################################

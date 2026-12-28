@@ -31,6 +31,9 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <std_srvs/srv/trigger.hpp>
 
+#include <moveit_msgs/srv/servo_command_type.hpp>
+#include <std_srvs/srv/set_bool.hpp>
+
 // Define used keys
 #define KEYCODE_1 0x31
 #define KEYCODE_2 0x32
@@ -100,8 +103,9 @@ private:
 
   rclcpp::Node::SharedPtr nh_;
 
-  rclcpp::Client<std_srvs::srv::Trigger>::SharedPtr servo_start_client_;
-  rclcpp::Client<std_srvs::srv::Trigger>::SharedPtr servo_stop_client_;
+  rclcpp::Client<moveit_msgs::srv::ServoCommandType>::SharedPtr servo_start_client_;
+  rclcpp::Client<std_srvs::srv::SetBool>::SharedPtr servo_stop_client_;
+
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr base_twist_pub_;
   rclcpp::Publisher<control_msgs::msg::JointJog>::SharedPtr joint_pub_;
 

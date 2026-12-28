@@ -54,9 +54,9 @@ KeyboardServo::KeyboardServo()
   nh_ = rclcpp::Node::make_shared("servo_keyboard_input");
 
   servo_start_client_ =
-    nh_->create_client<std_srvs::srv::Trigger>("/servo_node/start_servo");
+    nh_->create_client<moveit_msgs::srv::ServoCommandType>("/servo_node/switch_command_type");
   servo_stop_client_ =
-    nh_->create_client<std_srvs::srv::Trigger>("/servo_node/stop_servo");
+    nh_->create_client<std_srvs::srv::SetBool>("/servo_node/pause_servo");
 
   base_twist_pub_ =
     nh_->create_publisher<geometry_msgs::msg::Twist>(BASE_TWIST_TOPIC, ROS_QUEUE_SIZE);
@@ -269,30 +269,33 @@ void KeyboardServo::connect_moveit_servo()
 
 void KeyboardServo::start_moveit_servo()
 {
-  RCLCPP_INFO_STREAM(nh_->get_logger(), "call 'moveit_servo' start srv.");
-  auto future = servo_start_client_->async_send_request(
-    std::make_shared<std_srvs::srv::Trigger::Request>());
+  RCLCPP_INFO_STREAM(nh_->get_logger(), "call 'moveit_servo' switch_command_type srv.");
+  auto req = std::make_shared<moveit_msgs::srv::ServoCommandType::Request>();
+  req->command_type = moveit_msgs::srv::ServoCommandType::Request::JOINT_JOG;
+  auto future = servo_start_client_->async_send_request(req);
   auto result = future.wait_for(std::chrono::seconds(1));
   if (result == std::future_status::ready) {
-    RCLCPP_INFO_STREAM(nh_->get_logger(), "SUCCESS to start 'moveit_servo'");
+    RCLCPP_INFO_STREAM(nh_->get_logger(), "SUCCESS to switch 'moveit_servo' to JOINT_JOG");
     future.get();
   } else {
     RCLCPP_ERROR_STREAM(
-      nh_->get_logger(), "FAIL to start 'moveit_servo', execute without 'moveit_servo'");
+      nh_->get_logger(), "FAIL to switch 'moveit_servo' command type");
   }
 }
 
 void KeyboardServo::stop_moveit_servo()
 {
-  RCLCPP_INFO_STREAM(nh_->get_logger(), "call 'moveit_servo' END srv.");
-  auto future = servo_stop_client_->async_send_request(
-    std::make_shared<std_srvs::srv::Trigger::Request>());
+  RCLCPP_INFO_STREAM(nh_->get_logger(), "call 'moveit_servo' pause srv.");
+  auto req = std::make_shared<std_srvs::srv::SetBool::Request>();
+  req->data = true;
+  auto future = servo_stop_client_->async_send_request(req);
   auto result = future.wait_for(std::chrono::seconds(1));
   if (result == std::future_status::ready) {
-    RCLCPP_INFO_STREAM(nh_->get_logger(), "SUCCESS to stop 'moveit_servo'");
+    RCLCPP_INFO_STREAM(nh_->get_logger(), "SUCCESS to pause 'moveit_servo'");
     future.get();
   }
 }
+
 
 void KeyboardServo::pub()
 {
